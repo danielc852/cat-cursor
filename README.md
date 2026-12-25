@@ -1,41 +1,93 @@
 # Cat Cursor
 
-A black cat with gold eyes or an orange tabby follows the pointer across desktop apps. Move slowly to walk, flick to run, click to tap, or drag to see both paws hold on. Leave the mouse still for seven seconds to let the cat nap.
+[![Latest release](https://img.shields.io/github/v/release/danielc852/cat-cursor?label=Release&color=2f745d)](https://github.com/danielc852/cat-cursor/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/danielc852/cat-cursor/total?label=Downloads&color=476592)](https://github.com/danielc852/cat-cursor/releases)
+[![Windows, macOS and Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-38414b)](#download)
 
-![Black cat and orange tabby following two scripted pointers](docs/demo.gif)
+A black cat with gold eyes or an orange tabby follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through the cat.
 
-The preview shows the two choices side by side. One cat appears at a time on your desktop. The animation uses scripted input and shortens the wait before sleep.
+![A black cat and an orange tabby chase, tap and hold on to their pointers](docs/demo.gif)
 
-## Start here
+*The demo shows both coats side by side and speeds up the nap. On your desktop, you pick one cat.*
 
-Pick one mode for your desktop. The companion draws a click-through cat beside the system pointer. The tip of your arrow, text caret, link hand and resize handles keep working. A second option on Windows and Linux places a small animated cat directly on the arrow.
+## Download
 
-| Desktop | Start the companion | Controls |
+**[Download for Windows x64](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor.exe)** · **[Download for Mac](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-macOS-universal.zip)** · **[Download for Linux x64](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Linux.tar.gz)**
+
+On Windows 10 or 11 (x64), open `CatCursor.exe` to start. No installation needed.
+
+| Desktop | Direct download | Get started |
 | --- | --- | --- |
-| [Windows 10 or 11](packaging/windows.txt) | Run `CatCursor.exe` or extract the Windows ZIP for your CPU. | Click the cat near the clock, including in hidden icons. Choose **Settings**. |
-| [macOS 14 or later](packaging/mac.txt) | Extract the universal ZIP and open **Cat Cursor.app**. | Choose **Settings** from the cat in the menu bar. |
-| [Linux X11](packaging/linux.txt) | Extract the Linux tarball. Run `./cat-cursor --settings` in the CatCursor folder. | Use the tray icon. On a desktop without a StatusNotifier tray, press Ctrl+C in the terminal to stop it. |
-| [GNOME on Wayland or X11](packaging/linux.txt) | Run `gnome-extensions install ./CatCursor-GNOME.zip`, sign out and back in, then run `gnome-extensions enable cat-cursor@desktop.local`. | Use the cat in the top panel. This version uses preset controls and eight movement directions. |
-| [Other Wayland desktops](packaging/linux.txt) | Run `./install-themes.sh` from the extracted Linux folder, then select **Cat Cursor Black** or **Cat Cursor Orange** in a desktop that supports Xcursor. | The arrow animation loops. Reactive chasing requires access to pointer movement across apps. |
+| Windows 10 or 11 | [x64 ZIP](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Windows.zip) · [ARM64 ZIP](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Windows-arm64.zip) | Extract the ZIP and open `CatCursor.exe`. Both ZIPs include optional cursor themes. |
+| macOS 14 or later | [Universal ZIP](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-macOS-universal.zip) | Unzip and open **Cat Cursor.app** on Apple silicon or Intel. |
+| Linux on X11 | [x64 tar.gz](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Linux.tar.gz) · [ARM64 tar.gz](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Linux-arm64.tar.gz) | Extract the archive. In the `CatCursor` folder, run `./cat-cursor --settings`. |
+| GNOME 45–51 on Wayland or X11 | [Extension ZIP](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-GNOME.zip) | Keep the ZIP intact and follow the [GNOME steps](#gnome-extension). |
 
-Use the default Windows and Linux packages for x86-64. The packages marked `arm64` are for 64-bit ARM. The Mac bundle contains both architectures. Windows builds are unsigned. The Mac build lacks Developer ID signing and notarization, so macOS may block it.
+Choose **x64** for most Intel and AMD computers or **ARM64** for 64-bit ARM devices.
 
-On Windows you can also quit the companion and use **Mouse Properties → Pointers → Normal Select → Browse** to select a `.ani` or `.cur` file in the ZIP. Keep that file in place while the theme is active. Choose your previous pointer scheme to undo the change. The standalone themes on both platforms have a fixed hotspot and no reaction to clicks.
+**Other Wayland desktops** can use the [cursor themes](#cursor-themes) in either Linux archive. These animate on the arrow without reacting to clicks or drags.
 
-## Adjust the cat
+Windows builds are unsigned. The Mac app has no Developer ID signature or notarization, so macOS may block it.
 
-<img src="docs/settings.png" alt="Settings with a live preview, two cat portraits, three sliders and a sleep switch" width="360">
+[All releases](https://github.com/danielc852/cat-cursor/releases) · [SHA-256 checksums](https://github.com/danielc852/cat-cursor/releases/latest/download/SHA256SUMS) · [Release source ZIP](https://github.com/danielc852/cat-cursor/releases/latest/download/CatCursor-Source.zip)
 
-- Move inside the preview to try a coat. Use the portraits to change cats. Drag the sliders to set size, pointer gap and maximum follow speed. A speed of 100% follows instantly.
-- Tab moves between controls. Arrow keys adjust them. Space switches the coat or the sleep setting. Esc closes the window.
-- Choose **Reduce motion** from the menu for a still cat. **Pause cat** hides the companion. On Windows, Ctrl+Alt+Shift+C also toggles it when that shortcut is free.
-- Choose **Quit Cat Cursor** to stop the desktop app. To stop the GNOME edition run `gnome-extensions disable cat-cursor@desktop.local`.
+## Try it
 
-The companion reads the pointer position and mouse buttons to animate the cat. It does not record your screen, save input history, send telemetry or change your cursor scheme. Preferences are stored in `cat-cursor-desktop/preferences.json` in the current user's app configuration directory. GNOME uses its local extension settings. The native themes stay selected until you switch themes.
+- **Move slowly, then flick the mouse.** The cat goes from a walk to a run.
+- **Click or drag.** Left-click for a paw tap, right-click for a stretch, or drag to see both paws hold on.
+- **Wiggle the pointer from side to side.** Try a gentle wiggle for a purr or a quick shake for a tumble.
+- **Leave the mouse still for seven seconds.** The cat curls up for a nap.
 
-## Build
+## Customize your cat
 
-Use Go 1.26 or later. Run these commands at the project root. Go downloads the pinned dependencies on the first build.
+Open **Settings** from the cat icon near the Windows clock (check hidden icons), in the Mac menu bar or in the Linux system tray. On GNOME, use the presets in the top panel.
+
+<img src="docs/settings.png" alt="Cat Cursor settings with a live preview, two coat choices, sliders for size, gap and speed, and a sleep switch" width="360">
+
+Pick a portrait, then move the pointer inside the preview. Adjust the cat’s size, the gap from the pointer and the maximum follow speed. Set speed to **100%** for instant tracking.
+
+- **Keyboard** — Tab moves between controls, arrow keys adjust them, Space switches the coat or sleep setting, and Esc closes the window.
+- **Reduce motion** keeps the cat still as it follows. **Sleep when idle** controls naps.
+- **Pause cat** hides the companion. On Windows, Ctrl+Alt+Shift+C toggles it when the shortcut is available.
+- **Quit Cat Cursor** closes the app. On X11 without a StatusNotifier tray, press Ctrl+C in the terminal.
+
+### GNOME extension
+
+From the folder where you saved the extension ZIP, run the following command.
+
+```sh
+gnome-extensions install ./CatCursor-GNOME.zip
+```
+
+Sign out and back in, then enable the extension.
+
+```sh
+gnome-extensions enable cat-cursor@desktop.local
+```
+
+Use the cat in the top panel to change presets or toggle **Show cat**. The extension supports eight movement directions. To turn it off, run `gnome-extensions disable cat-cursor@desktop.local`.
+
+### Cursor themes
+
+<details>
+<summary>Put the cat on the arrow without running the companion</summary>
+
+Quit the companion first. Themes keep a fixed click point and stay active until you change them.
+
+- **Windows** — Keep the extracted `Cursors` folder in a permanent location. Open **Mouse Properties → Pointers → Normal Select → Browse**. Choose an `.ani` file for animation or a `.cur` file for a still cat, then select **Apply**. Restore your previous scheme before deleting the files.
+- **Linux** — Run `./install-themes.sh` from the extracted `CatCursor` folder. In a desktop that supports Xcursor, select **Cat Cursor Black** or **Cat Cursor Orange**. Switch back to your previous theme before removing the files.
+
+</details>
+
+Setup and removal guides for [Windows](packaging/windows.txt), [macOS](packaging/mac.txt) and [Linux](packaging/linux.txt).
+
+## Privacy
+
+The companion reads pointer position and button state to animate the cat. It does not record the screen, save input history, send telemetry or change your cursor scheme. Preferences stay in `cat-cursor-desktop/preferences.json` under your user configuration directory. GNOME uses local extension settings.
+
+## Build from source
+
+[Download the source from main](https://github.com/danielc852/cat-cursor/archive/refs/heads/main.zip) and extract it, or clone the repository. With **Go 1.26 or later**, run these commands from the project root to generate assets, run tests and open Settings. Go downloads the pinned dependencies on the first build.
 
 ```sh
 go run ./cmd/assets
@@ -43,25 +95,48 @@ go test ./...
 go run ./cmd/catcursor --settings
 ```
 
-For a local X11 launch without a tray, try `./cat-cursor --no-tray --coat orange --size medium --gap normal --speed quick`. Other switches include `--still`, `--no-sleep` and `--smoke`. Smoke mode runs for two seconds without saving preferences.
+<details>
+<summary>Command-line options and project structure</summary>
 
-Run `go run ./cmd/release` to build all six OS and CPU combinations, the universal Mac app, the GNOME extension, native themes, the source archive and `dist/SHA256SUMS`. The release command regenerates icons, poses, preview images and Windows resources. If you edit the GNOME schema, first regenerate the included schema cache with `glib-compile-schemas --strict gnome/schemas` on Linux.
-
-The Go renderer in [internal/cat](internal/cat) draws a three-dimensional rig at the requested angle and size. [cmd/catcursor](cmd/catcursor) hosts it in native Windows, AppKit and X11 windows. [GNOME Shell](gnome) uses frames generated by the same rig. [internal/cursor](internal/cursor) writes CUR, ANI and Xcursor data.
-
-## Verify
+On X11, try an orange tabby without a tray icon.
 
 ```sh
+go run ./cmd/catcursor --no-tray --coat orange --size medium --gap normal --speed quick
+```
+
+Use `--still` to disable animation, `--no-sleep` to keep the cat awake or `--smoke` for a two-second run without saving preferences.
+
+The Go renderer in [internal/cat](internal/cat) draws a three-dimensional rig at the requested angle and size. [cmd/catcursor](cmd/catcursor) hosts the cat in native Windows, AppKit and X11 windows. The [GNOME extension](gnome) uses frames from the same rig. [internal/cursor](internal/cursor) writes CUR, ANI and Xcursor data.
+
+</details>
+
+<details>
+<summary>Build and verify release packages</summary>
+
+If you edit the GNOME schema, regenerate the included cache on Linux first with `glib-compile-schemas --strict gnome/schemas`.
+
+```sh
+go run ./cmd/release
 go vet ./...
 go test ./...
 node --test tests/motion.mjs
 python3 tests/packages.py
 ```
 
-Run these after building the release. The motion check uses Node 22.7 or later. The archive check uses Python 3.10 or later. On Linux, `python3 tests/xcursor.py` checks all theme sizes with libXcursor. To exercise menu commands on a private Xvfb display, use `CAT_CURSOR_TEST_XVFB=1 python3 tests/tray.py` with PyGObject and dbus-run-session. Set `CAT_CURSOR_NATIVE_TEST=1` for the optional native window tests on Windows or a private X11 display.
+The release command regenerates icons, poses, preview images and Windows resources. It builds all six OS and CPU combinations and writes the desktop packages, universal Mac app, GNOME extension, themes, source archive and `SHA256SUMS` to `dist/`.
 
-The Windows x64 app was tested on Windows. Linux x86-64 was exercised on a private X11 server and the extension on a virtual GNOME 46 Wayland desktop. The extension targets GNOME 45–51. macOS and the ARM64 builds were cross-compiled and inspected. They still need testing on those devices.
+The motion tests require Node.js 22.7 or later. The archive tests require Python 3.10 or later.
+
+- On Linux, run `python3 tests/xcursor.py` to check all theme sizes with libXcursor.
+- To test the tray menu on a private Xvfb display, run `CAT_CURSOR_TEST_XVFB=1 python3 tests/tray.py` with PyGObject and dbus-run-session.
+- Set `CAT_CURSOR_NATIVE_TEST=1` before running the Go tests to exercise native windows on Windows or a private X11 display.
+
+</details>
+
+**Testing coverage** — The Windows x64 app was tested on Windows, Linux x64 on a private X11 server, and the extension on a virtual GNOME 46 Wayland desktop. The macOS and ARM64 builds were cross-compiled and inspected. They still need testing on those devices.
 
 ## Design credits
 
-The visual references were the orange and black cats in [0xlau’s CatCursor](https://github.com/0xlau/CatCursor), credited there to [@bitan_builds](https://x.com/bitan_builds). [brocketdesign/cat-cursor](https://github.com/brocketdesign/cat-cursor) was another desktop reference. This project has its own artwork, rig and motion code. The [upstream notice](https://github.com/0xlau/CatCursor/blob/main/THIRD_PARTY_NOTICES.md) reserves the original designs and animation code separately from the Mac integration. The [original Mac download](https://github.com/0xlau/CatCursor/releases/latest) is available from 0xlau. Dependency notices accompany the release archives.
+The orange and black cats in [0xlau’s CatCursor](https://github.com/0xlau/CatCursor), credited there to [@bitan_builds](https://x.com/bitan_builds), inspired the two coats. [brocketdesign/cat-cursor](https://github.com/brocketdesign/cat-cursor) was another desktop reference.
+
+This project has its own artwork, rig and motion code. The [upstream notice](https://github.com/0xlau/CatCursor/blob/main/THIRD_PARTY_NOTICES.md) reserves the original designs and animation code separately from the Mac integration. The [original Mac download](https://github.com/0xlau/CatCursor/releases/latest) is available from 0xlau. Dependency notices accompany the release archives.
