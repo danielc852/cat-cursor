@@ -1,7 +1,7 @@
 # Cat Cursor
 
 [![Latest release](https://img.shields.io/github/v/release/danielc852/cat-cursor?label=Release&color=2f745d)](https://github.com/danielc852/cat-cursor/releases/latest)
-[![Total downloads](https://img.shields.io/github/downloads/danielc852/cat-cursor/total?label=Downloads&color=476592)](https://github.com/danielc852/cat-cursor/releases)
+[![Total downloads](https://img.shields.io/github/downloads/danielc852/cat-cursor/total?label=Downloads&color=476592&cacheSeconds=300)](https://github.com/danielc852/cat-cursor/releases)
 [![Windows, macOS and Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-38414b)](#download)
 
 A black cat with gold eyes or an orange tabby follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through the cat.
