@@ -1,0 +1,16 @@
+Cat Cursor for macOS 14 or later
+
+This is a universal development build for Apple silicon and Intel. It has
+not been signed with a Developer ID or notarized. macOS may block it.
+A source build is available in the accompanying project.
+
+Open Cat Cursor.app. The cat icon appears in the menu bar. Select Settings
+to preview the black cat or orange tabby, change size and spacing, or set
+the follow speed to Instant. You can also use the presets in the menu.
+
+The floating cat ignores clicks. The native pointer stays visible so text,
+links and resize handles still work. Dragging brings the paws up to the
+grab point. To hide the cat, choose Pause cat. Quit Cat Cursor stops it.
+
+To remove it, quit and delete the app. Optional local preferences are in
+~/Library/Application Support/cat-cursor-desktop/preferences.json.

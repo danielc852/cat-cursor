@@ -1,0 +1,8 @@
+{
+  "uuid": "cat-cursor@desktop.local",
+  "name": "Cat Cursor",
+  "description": "A click-through black cat or orange tabby that follows the pointer on the GNOME desktop.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.cat-cursor",
+  "version": 1
+}

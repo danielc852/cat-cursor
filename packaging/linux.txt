@@ -1,0 +1,46 @@
+Cat Cursor for Linux
+
+Choose one mode. To find your session type, run echo "$XDG_SESSION_TYPE".
+
+X11  |  Reactive desktop companion
+
+Run ./cat-cursor --settings from this directory. Use the tray icon for
+settings, pause and quit. With no StatusNotifier tray it runs in your
+terminal. Press Ctrl+C there to stop it. Run ./cat-cursor --help for all
+options. Preferences are saved in the cat-cursor-desktop folder under
+$XDG_CONFIG_HOME or ~/.config. If needed, use chmod +x cat-cursor first.
+
+GNOME Shell on Wayland or X11  |  Reactive desktop companion
+
+This optional GNOME extension runs inside GNOME Shell. Review extension.js
+and motion.js in the zip before installing. It targets GNOME Shell 45–51.
+For a local installation, run these commands from this directory.
+
+  gnome-extensions install ./CatCursor-GNOME.zip
+
+Log out and back in, then run
+
+  gnome-extensions enable cat-cursor@desktop.local
+
+Choose the cat icon on the top panel to switch coats, size, gap, follow
+speed, reduced motion or sleep. This edition uses preset controls. To stop
+or remove the extension, run the appropriate command.
+
+  gnome-extensions disable cat-cursor@desktop.local
+  gnome-extensions uninstall cat-cursor@desktop.local
+
+Other Wayland desktops or X11  |  Animated native pointer
+
+The two Xcursor themes are a separate option for desktops that accept
+cursor themes. They animate at the pointer, without reactive gestures or a
+background process. Close the desktop companion before using a theme.
+
+Run ./install-themes.sh to copy both folders into your local icons
+directory. It does not change the active theme. Select Cat Cursor Black
+or Cat Cursor Orange in your desktop's cursor settings. For example, use
+KDE System Settings > Cursors or GNOME Tweaks > Appearance > Cursor.
+Some apps supply their own cursors or only show the first frame. Restart
+the application or sign out and back in if the old cursor persists.
+
+Switch back to your previous theme before deleting the CatCursor-Black and
+CatCursor-Orange folders from the icons directory printed by the installer.

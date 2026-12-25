@@ -1,0 +1,10 @@
+.tools/
+node_modules/
+dist/
+out/
+*.test
+*.test.exe
+cmd/catcursor/icon_windows_*.syso
+__pycache__/
+*.log
+.DS_Store

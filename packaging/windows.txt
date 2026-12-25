@@ -1,0 +1,31 @@
+Cat Cursor for Windows 10 and 11
+
+1. Extract this folder and open CatCursor.exe. This is an unsigned local build.
+2. Click the cat in the notification area next to the clock. It may be in the
+   hidden icons menu. Choose Settings to try the black cat or orange tabby.
+3. Move the pointer through the preview, click or drag. Changes save locally.
+   Tab moves between controls, arrow keys make adjustments and Esc closes
+   the settings window.
+4. Pause cat hides the overlay. Ctrl+Alt+Shift+C also toggles it when that
+   shortcut is available. Choose Quit Cat Cursor to stop the app.
+
+For the animated companion, leave your regular cursor in place. The preview
+follows the pointer inside the window. Elsewhere the cat sits above the
+pointer and clicks pass through it. No installation or administrator access
+is needed. Nothing runs at startup.
+
+Optional native pointer
+
+If you prefer a cat attached to the actual pointer without a running app,
+quit Cat Cursor first. Keep the Cursors folder in a permanent location.
+Open Mouse Properties (main.cpl), then Pointers. Select Normal Select and
+Browse to Black.ani or Orange.ani. Choose Apply. The .cur files are still
+versions. Only the arrow role needs to be changed. This mode has a fixed
+animation and does not react to clicks or dragging.
+
+To undo the native change, select your previous scheme or select Normal
+Select and Use Default, then Apply. Restore the pointer before removing
+the files. Quitting the companion alone never changes a pointer scheme.
+
+To remove the companion, quit it and delete the extracted folder. Your
+optional preferences are in %APPDATA%\cat-cursor-desktop\preferences.json.
