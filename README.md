@@ -6,9 +6,9 @@
 
 A black cat with gold eyes, an orange tabby or one of 30 other animals follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through your companion.
 
-[![Cat Cursor demo: a black cat follows the pointer, runs, taps, holds on to a dragged photo, purrs, tumbles and naps, then turns into an orange tabby in Settings](docs/cat-cursor-demo.webp)](docs/cat-cursor-demo-web.mp4)
+![Cat Cursor demo: a black cat follows the pointer, runs, taps, holds on to a dragged photo, purrs, tumbles and naps, then turns into an orange tabby in Settings](docs/cat-cursor-demo.webp)
 
-**[Watch the demo with sound](docs/cat-cursor-demo-web.mp4)**
+**[Download the demo with sound](docs/cat-cursor-demo.mp4?raw=true)** (MP4, 26 MB)
 
 ![A black cat and an orange tabby chase, tap and hold on to their pointers](docs/demo.gif)
 
