@@ -19,7 +19,7 @@ import (
 )
 
 const title = "Cat Cursor"
-const version = "1.0.0"
+const version = "1.1.0"
 
 type overlay interface {
 	sample() (cat.Sample, bool, error)
