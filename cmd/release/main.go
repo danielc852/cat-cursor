@@ -188,7 +188,7 @@ func source(licenses entry) []byte {
 			}
 			path = filepath.ToSlash(path)
 			switch filepath.Ext(path) {
-			case ".go", ".txt", ".plist", ".xml", ".js", ".mjs", ".json", ".compiled", ".py", ".gif", ".png":
+			case ".go", ".txt", ".plist", ".xml", ".js", ".mjs", ".json", ".compiled", ".py", ".gif", ".png", ".webp":
 				list = append(list, file(path, read(path)))
 			case ".sh":
 				list = append(list, program(path, read(path)))
