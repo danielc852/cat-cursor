@@ -2,7 +2,11 @@
 // subdivided into 3-D rig units, with Z up and X forward in the cat's space.
 package cat
 
-import "math"
+import (
+	"math"
+
+	"catcursor/internal/zoo"
+)
 
 type Action uint8
 
@@ -21,10 +25,34 @@ const (
 
 type Coat uint8
 
+// The first two coats belong to the cat in this package. Every later value is
+// an animal from the zoo, in the order of zoo.Animals.
 const (
 	Black Coat = iota
 	Ginger
+	firstAnimal
 )
+
+// Coats is the number of companions to choose from.
+var Coats = int(firstAnimal) + len(zoo.Animals)
+
+func (c Coat) Name() string {
+	switch c {
+	case Black:
+		return "Black cat"
+	case Ginger:
+		return "Orange tabby"
+	}
+	return zoo.Animals[c-firstAnimal].Name
+}
+
+// build returns an animal's proportions. The cat's are all zero.
+func (c Coat) build() zoo.Build {
+	if c < firstAnimal {
+		return zoo.Build{}
+	}
+	return zoo.Animals[c-firstAnimal].Build
+}
 
 // Phase is measured in cycles for loops and from 0 to 1 for a single gesture.
 // Heading is in radians clockwise from screen right, in the ground plane.

@@ -81,6 +81,7 @@ func (m *Model) rebuild(s cat.Settings, size image.Point) {
 		}
 		m.text = makeFont(15.5)
 		m.label = makeFont(13.5)
+		m.icons = make([]*image.RGBA, cat.Coats)
 		for i := range m.icons {
 			m.icons[i] = cat.Icon(cat.Coat(i), px(m.scale*31))
 		}
@@ -103,22 +104,24 @@ func (m *Model) rebuild(s cat.Settings, size image.Point) {
 	}
 	const ink = 0x292b2c
 	const gold = 0xe79a25
-	for i, x := range []int{328, 383} {
-		edge := uint32(0xfffdf6)
+	m.typeAt("Animal", 23, 233, m.text, ink, false)
+	m.typeAt(s.Coat.Name(), 417, 233, m.label, 0x666865, true)
+	for i, icon := range m.icons {
+		x, y := portrait(i)
+		edge := uint32(0xfaf9f7)
 		selected := cat.Coat(i) == s.Coat
 		if selected {
 			edge = gold
 		}
 		if selected && m.keyboard && m.focus == 0 {
-			m.round(float64(x-25), 31, 50, 50, 25, ink)
+			m.round(float64(x-23), float64(y-23), 46, 46, 23, ink)
 		}
-		m.round(float64(x-22), 34, 44, 44, 22, edge)
-		m.round(float64(x-19), 37, 38, 38, 19, 0xf1f0e7)
-		icon := m.icons[i]
-		dest := icon.Rect.Add(m.at(x, 56).Sub(icon.Rect.Size().Div(2)))
+		m.round(float64(x-21), float64(y-21), 42, 42, 21, edge)
+		m.round(float64(x-19), float64(y-19), 38, 38, 19, 0xf1f0e7)
+		dest := icon.Rect.Add(m.at(x, y).Sub(icon.Rect.Size().Div(2)))
 		draw.Draw(m.base, dest, icon, image.Point{}, draw.Over)
 	}
-	captions := [3]string{"Cat size", "Pointer gap", "Max follow speed"}
+	captions := [3]string{"Size", "Pointer gap", "Max follow speed"}
 	values := [3]string{fmt.Sprintf("%d px", s.Size), fmt.Sprintf("%d px", s.Gap), fmt.Sprintf("%d%%", s.Speed)}
 	if s.Speed == 100 {
 		values[2] = "Instant"
@@ -138,18 +141,18 @@ func (m *Model) rebuild(s cat.Settings, size image.Point) {
 		m.round(x-10.5, float64(y)-10.5, 21, 21, 10.5, 0xd6d6d2)
 		m.round(x-9.5, float64(y)-9.5, 19, 19, 9.5, 0xffffff)
 	}
-	m.round(23, 412, 394, 1, 0, 0xe4e3df)
-	m.typeAt("Sleep when idle", 23, 449, m.text, ink, false)
+	m.round(23, Height-60, 394, 1, 0, 0xe4e3df)
+	m.typeAt("Sleep when idle", 23, Height-23, m.text, ink, false)
 	if m.keyboard && m.focus == 4 {
-		m.round(367, 427, 52, 31, 15.5, gold)
+		m.round(367, Height-45, 52, 31, 15.5, gold)
 	}
 	x, col := 392., uint32(0x32796b)
 	if s.NoSleep {
 		x = 372
 		col = 0xc9cbc5
 	}
-	m.round(369, 429, 48, 27, 13.5, col)
-	m.round(x, 431, 23, 23, 11.5, 0xffffff)
+	m.round(369, Height-43, 48, 27, 13.5, col)
+	m.round(x, Height-41, 23, 23, 11.5, 0xffffff)
 }
 
 func Arrow(dst *image.RGBA, p image.Point, scale float64) {
@@ -189,8 +192,7 @@ func (m *Model) Draw(s cat.Settings, size, mouse image.Point, buttons uint8, now
 	m.lastPointer = mouse
 	m.last = now
 	preview := image.Rectangle{Min: m.at(24, 20), Max: m.at(416, 206)}
-	x, y := m.logical(mouse)
-	tracking := mouse.In(preview) && !(x > 292 && y < 86)
+	tracking := mouse.In(preview)
 	if !tracking {
 		mouse = m.at(192, 160)
 		buttons = 0

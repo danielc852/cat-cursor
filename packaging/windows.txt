@@ -2,11 +2,11 @@ Cat Cursor for Windows 10 and 11
 
 1. Extract this folder and open CatCursor.exe. This is an unsigned local build.
 2. Click the cat in the notification area next to the clock. It may be in the
-   hidden icons menu. Choose Settings to try the black cat or orange tabby.
+   hidden icons menu. Choose Settings to pick a cat or another animal.
 3. Move the pointer through the preview, click or drag. Changes save locally.
    Tab moves between controls, arrow keys make adjustments and Esc closes
    the settings window.
-4. Pause cat hides the overlay. Ctrl+Alt+Shift+C also toggles it when that
+4. Pause hides the overlay. Ctrl+Alt+Shift+C also toggles it when that
    shortcut is available. Choose Quit Cat Cursor to stop the app.
 
 For the animated companion, leave your regular cursor in place. The preview

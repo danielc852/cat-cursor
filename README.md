@@ -4,11 +4,13 @@
 [![Total downloads](https://img.shields.io/github/downloads/danielc852/cat-cursor/total?label=Downloads&color=476592&cacheSeconds=300)](https://github.com/danielc852/cat-cursor/releases)
 [![Windows, macOS and Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-38414b)](#download)
 
-A black cat with gold eyes or an orange tabby follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through the cat.
+A black cat with gold eyes, an orange tabby or one of 30 other animals follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through your companion.
 
 ![A black cat and an orange tabby chase, tap and hold on to their pointers](docs/demo.gif)
 
-*The demo shows both coats side by side and speeds up the nap. On your desktop, you pick one cat.*
+*The demo shows both coats side by side and speeds up the nap. On your desktop, you pick one companion.*
+
+![Thirty animals in three rows, from a dog, fox and rabbit to an owl, frog and turtle](docs/animals.png)
 
 ## Download
 
@@ -34,21 +36,21 @@ Windows builds are unsigned. The Mac app has no Developer ID signature or notari
 ## Try it
 
 - **Move slowly, then flick the mouse.** The cat goes from a walk to a run.
-- **Click or drag.** Left-click for a paw tap, right-click for a stretch, or drag to see both paws hold on.
+- **Click or drag.** Left-click for a paw tap, right-click for a stretch, or drag to see both paws hold on. Birds use their beak and wings.
 - **Wiggle the pointer from side to side.** Try a gentle wiggle for a purr or a quick shake for a tumble.
 - **Leave the mouse still for seven seconds.** The cat curls up for a nap.
 
-## Customize your cat
+## Choose and customize your animal
 
-Open **Settings** from the cat icon near the Windows clock (check hidden icons), in the Mac menu bar or in the Linux system tray. On GNOME, use the presets in the top panel.
+Open **Settings** from the cat icon near the Windows clock (check hidden icons), in the Mac menu bar or in the Linux system tray. On GNOME, use the presets in the top panel, which offer the two cats.
 
-<img src="docs/settings.png" alt="Cat Cursor settings with a live preview, two coat choices, sliders for size, gap and speed, and a sleep switch" width="360">
+<img src="docs/settings.png" alt="Cat Cursor settings with a live preview, a grid of 32 animal portraits, sliders for size, gap and speed, and a sleep switch" width="360">
 
-Pick a portrait, then move the pointer inside the preview. Adjust the cat’s size, the gap from the pointer and the maximum follow speed. Set speed to **100%** for instant tracking.
+Pick a portrait, then move the pointer inside the preview. Adjust the animal’s size, the gap from the pointer and the maximum follow speed. Set speed to **100%** for instant tracking.
 
-- **Keyboard** — Tab moves between controls, arrow keys adjust them, Space switches the coat or sleep setting, and Esc closes the window.
-- **Reduce motion** keeps the cat still as it follows. **Sleep when idle** controls naps.
-- **Pause cat** hides the companion. On Windows, Ctrl+Alt+Shift+C toggles it when the shortcut is available.
+- **Keyboard** — Tab moves between controls. Arrow keys choose an animal or adjust a slider, Space picks the next animal or switches the sleep setting, and Esc closes the window.
+- **Reduce motion** keeps the animal still as it follows. **Sleep when idle** controls naps.
+- **Pause** hides the companion. On Windows, Ctrl+Alt+Shift+C toggles it when the shortcut is available.
 - **Quit Cat Cursor** closes the app. On X11 without a StatusNotifier tray, press Ctrl+C in the terminal.
 
 ### GNOME extension
@@ -98,15 +100,15 @@ go run ./cmd/catcursor --settings
 <details>
 <summary>Command-line options and project structure</summary>
 
-On X11, try an orange tabby without a tray icon.
+On X11, try a red panda without a tray icon.
 
 ```sh
-go run ./cmd/catcursor --no-tray --coat orange --size medium --gap normal --speed quick
+go run ./cmd/catcursor --no-tray --animal red-panda --size medium --gap normal --speed quick
 ```
 
-Use `--still` to disable animation, `--no-sleep` to keep the cat awake or `--smoke` for a two-second run without saving preferences.
+Use `--animal` with any name from the settings, `--still` to disable animation, `--no-sleep` to keep the animal awake or `--smoke` for a two-second run without saving preferences.
 
-The Go renderer in [internal/cat](internal/cat) draws a three-dimensional rig at the requested angle and size. [cmd/catcursor](cmd/catcursor) hosts the cat in native Windows, AppKit and X11 windows. The [GNOME extension](gnome) uses frames from the same rig. [internal/cursor](internal/cursor) writes CUR, ANI and Xcursor data.
+The Go renderer in [internal/cat](internal/cat) draws a three-dimensional rig at the requested angle and size. The other animals in [internal/zoo](internal/zoo) share its camera, gait and eyes. [cmd/catcursor](cmd/catcursor) hosts the cat in native Windows, AppKit and X11 windows. The [GNOME extension](gnome) uses frames from the same rig. [internal/cursor](internal/cursor) writes CUR, ANI and Xcursor data.
 
 </details>
 

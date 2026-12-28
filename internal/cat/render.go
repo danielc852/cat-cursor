@@ -3,6 +3,8 @@ package cat
 import (
 	"image"
 	"math"
+
+	"catcursor/internal/zoo"
 )
 
 // Renderer owns its scratch storage. Rendered pixels remain valid until its next Render.
@@ -24,9 +26,14 @@ type Renderer struct {
 	headRadius, shadowSize      float64
 	last                        Pose
 	valid                       bool
+	animals                     zoo.Renderer
 }
 
 func (r *Renderer) Render(p Pose, height int) Frame {
+	if p.Coat >= firstAnimal {
+		pose := zoo.Pose{Action: zoo.Action(p.Action), Phase: p.Phase, Heading: p.Heading}
+		return Frame(r.animals.Render(int(p.Coat-firstAnimal), pose, height))
+	}
 	height = min(max(height, 16), 384)
 	if r.valid && r.last == p && r.frame.Image.Rect.Dx() == height*2 {
 		return r.frame

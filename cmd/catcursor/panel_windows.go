@@ -174,7 +174,7 @@ func (p *winPanel) handle(hwnd uintptr, msg uint32, w, l uintptr) uintptr {
 			user32.NewProc("ReleaseCapture").Call()
 		}
 	case 0x100:
-		key := map[uintptr]panel.Key{9: panel.Next, 13: panel.Activate, 32: panel.Activate, 37: panel.Less, 40: panel.Less, 38: panel.More, 39: panel.More, 36: panel.First, 35: panel.Last, 27: panel.Cancel}[w]
+		key := map[uintptr]panel.Key{9: panel.Next, 13: panel.Activate, 32: panel.Activate, 37: panel.Less, 40: panel.Below, 38: panel.Above, 39: panel.More, 36: panel.First, 35: panel.Last, 27: panel.Cancel}[w]
 		if key != 0 {
 			if key == panel.Next {
 				if shift, _, _ := user32.NewProc("GetKeyState").Call(16); shift&0x8000 != 0 {

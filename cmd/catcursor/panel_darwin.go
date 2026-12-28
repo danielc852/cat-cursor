@@ -13,13 +13,19 @@ import (
 
 type macPanel struct {
 	window, view objc.ID
-	scale        float64
+	scale, zoom  float64 // pixels per point, and points per panel unit
 	before       cat.Settings
 	pressed      bool
 }
 
 func (p *macPanel) create() error {
-	frame := nsRect{W: panel.Width, H: panel.Height}
+	// Shrink to fit between the menu bar and the Dock on a small display.
+	p.zoom = 1
+	if main := send(class("NSScreen"), "mainScreen"); main != 0 {
+		room := objc.Send[nsRect](main, sel("visibleFrame"))
+		p.zoom = max(.5, min(1, (room.H-32)/panel.Height))
+	}
+	frame := nsRect{W: math.Round(panel.Width * p.zoom), H: math.Round(panel.Height * p.zoom)}
 	p.window = send(alloc("NSWindow"), "initWithContentRect:styleMask:backing:defer:", frame, 7, 2, false)
 	if p.window == 0 {
 		return fmt.Errorf("create settings window")
@@ -34,7 +40,7 @@ func (p *macPanel) create() error {
 	return nil
 }
 func (p *macPanel) pixel(pt nsPoint) image.Point {
-	return image.Pt(int(math.Round(pt.X*p.scale)), int(math.Round((panel.Height-pt.Y)*p.scale)))
+	return image.Pt(int(math.Round(pt.X*p.scale)), int(math.Round((math.Round(panel.Height*p.zoom)-pt.Y)*p.scale)))
 }
 
 func (p *macPanel) event(w *macOverlay, event objc.ID) bool {
@@ -46,7 +52,7 @@ func (p *macPanel) event(w *macOverlay, event objc.ID) bool {
 	if kind == 10 { // key down in the settings window only
 		mods := send(event, "modifierFlags")
 		code := send(event, "keyCode")
-		key := map[objc.ID]panel.Key{48: panel.Next, 36: panel.Activate, 49: panel.Activate, 123: panel.Less, 125: panel.Less, 126: panel.More, 124: panel.More, 115: panel.First, 119: panel.Last, 53: panel.Cancel}[code]
+		key := map[objc.ID]panel.Key{48: panel.Next, 36: panel.Activate, 49: panel.Activate, 123: panel.Less, 125: panel.Below, 126: panel.Above, 124: panel.More, 115: panel.First, 119: panel.Last, 53: panel.Cancel}[code]
 		if mods&(1<<20) != 0 {
 			switch code {
 			case 12:
@@ -128,7 +134,7 @@ func (p *macPanel) update(w *macOverlay, m cat.Sample, global nsPoint) (bool, er
 		return false, nil
 	}
 	p.scale = objc.Send[float64](p.window, sel("backingScaleFactor"))
-	size := image.Pt(int(panel.Width*p.scale), int(panel.Height*p.scale))
+	size := image.Pt(int(math.Round(panel.Width*p.zoom)*p.scale), int(math.Round(panel.Height*p.zoom)*p.scale))
 	top := send(class("NSWindow"), "windowNumberAtPoint:belowWindowWithWindowNumber:", global, 0)
 	inside := top == send(p.window, "windowNumber") && objc.Send[bool](p.window, sel("isKeyWindow"))
 	mouse := image.Pt(-1, -1)
@@ -137,7 +143,7 @@ func (p *macPanel) update(w *macOverlay, m cat.Sample, global nsPoint) (bool, er
 	}
 	img := a.editor.Draw(a.settings, size, mouse, m.Buttons, time.Now())
 	if img != nil {
-		im := nativeImage(img, panel.Width)
+		im := nativeImage(img, math.Round(panel.Width*p.zoom))
 		if im == 0 {
 			return false, fmt.Errorf("create settings bitmap")
 		}

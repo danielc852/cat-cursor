@@ -10,9 +10,16 @@ import (
 	"time"
 )
 
-const Width, Height = 440, 472
-const firstY, spacing = 264, 61
+const Width, Height = 440, 668
+const firstY, spacing = 460, 61
 const sliderStart, sliderEnd = 31, 409
+
+// The portraits sit in a grid between the preview and the sliders.
+const columns = 8
+const gridX, gridY = 45, 265 // middle of the first portrait
+const cellX, cellY = 50, 44
+
+func portrait(i int) (x, y int) { return gridX + i%columns*cellX, gridY + i/columns*cellY }
 
 type Model struct {
 	Visible         bool
@@ -24,7 +31,7 @@ type Model struct {
 	base, front     *image.RGBA
 	cached          cat.Settings
 	text, label     font.Face
-	icons           [2]*image.RGBA
+	icons           []*image.RGBA
 	follower        cat.Follower
 	renderer        cat.Renderer
 }
@@ -70,13 +77,12 @@ func (m *Model) Down(pt image.Point, s *cat.Settings) {
 	m.drag = 0
 	m.keyboard = false
 	m.dirty = true
-	if y < 92 && x > 291 {
-		for i, cx := range []float64{328, 383} {
-			if math.Hypot(x-cx, y-56) < 24 {
-				m.focus = 0
-				s.Coat = cat.Coat(i)
-				return
-			}
+	for i := range cat.Coats {
+		cx, cy := portrait(i)
+		if math.Hypot(x-float64(cx), y-float64(cy)) < cellY/2 {
+			m.focus = 0
+			s.Coat = cat.Coat(i)
+			return
 		}
 	}
 	if x > 16 && x < Width-16 {
@@ -88,7 +94,7 @@ func (m *Model) Down(pt image.Point, s *cat.Settings) {
 				return
 			}
 		}
-		if y > 421 && y < 466 {
+		if y > Height-51 && y < Height-6 {
 			s.NoSleep = !s.NoSleep
 			m.focus = 4
 		}
@@ -116,6 +122,8 @@ const (
 	First
 	Last
 	Cancel
+	Above
+	Below
 )
 
 func (m *Model) Key(key Key, s *cat.Settings) {
@@ -132,15 +140,37 @@ func (m *Model) Key(key Key, s *cat.Settings) {
 		m.Hide()
 		return
 	}
-	switch m.focus {
-	case 0:
-		if key == Activate {
-			s.Coat = 1 - s.Coat
-		} else if key == More || key == Last {
-			s.Coat = cat.Ginger
-		} else {
-			s.Coat = cat.Black
+	if m.focus == 0 {
+		at := int(s.Coat)
+		switch key {
+		case More:
+			at = min(at+1, cat.Coats-1)
+		case Less:
+			at = max(at-1, 0)
+		case Above:
+			at -= columns
+		case Below:
+			at += columns
+		case First:
+			at = 0
+		case Last:
+			at = cat.Coats - 1
+		case Activate:
+			at = (at + 1) % cat.Coats
 		}
+		if at >= 0 && at < cat.Coats {
+			s.Coat = cat.Coat(at)
+		}
+		return
+	}
+	// Outside the grid, up and down adjust a control like right and left.
+	switch key {
+	case Above:
+		key = More
+	case Below:
+		key = Less
+	}
+	switch m.focus {
 	case 4:
 		if key == Activate {
 			s.NoSleep = !s.NoSleep

@@ -125,7 +125,7 @@ func (p *xPanel) handle(w *xOverlay, event xgb.Event) {
 		if err != nil || len(mapping.Keysyms) == 0 {
 			return
 		}
-		key := map[x.Keysym]panel.Key{0xff09: panel.Next, 0xff0d: panel.Activate, 32: panel.Activate, 0xff51: panel.Less, 0xff54: panel.Less, 0xff52: panel.More, 0xff53: panel.More, 0xff50: panel.First, 0xff57: panel.Last, 0xff1b: panel.Cancel}[mapping.Keysyms[0]]
+		key := map[x.Keysym]panel.Key{0xff09: panel.Next, 0xff0d: panel.Activate, 32: panel.Activate, 0xff51: panel.Less, 0xff54: panel.Below, 0xff52: panel.Above, 0xff53: panel.More, 0xff50: panel.First, 0xff57: panel.Last, 0xff1b: panel.Cancel}[mapping.Keysyms[0]]
 		if key == panel.Next && e.State&x.ModMaskShift != 0 {
 			key = panel.Back
 		}

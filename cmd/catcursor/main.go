@@ -93,7 +93,8 @@ func main() {
 	}
 	flag.BoolVar(&a.openPanel, "settings", false, "open the settings window at launch")
 	showVersion := flag.Bool("version", false, "show the version and exit")
-	coat := flag.String("coat", "", "black or orange")
+	animal := flag.String("animal", "", "black, orange, dog, fox or any other animal in the settings, such as red-panda")
+	flag.StringVar(animal, "coat", "", "same as --animal")
 	size := flag.String("size", "", "small, medium, large or extra")
 	gap := flag.String("gap", "", "close, normal or wide")
 	speed := flag.String("speed", "", "slow, quick or instant")
@@ -117,7 +118,11 @@ func main() {
 		os.Exit(2)
 		return d
 	}
-	a.settings.Coat = cat.Coat(pick("coat", *coat, []string{"black", "orange"}, int(s.Coat)))
+	animals := []string{"black", "orange"}
+	for i := len(animals); i < cat.Coats; i++ {
+		animals = append(animals, strings.ReplaceAll(strings.ToLower(cat.Coat(i).Name()), " ", "-"))
+	}
+	a.settings.Coat = cat.Coat(pick("animal", *animal, animals, int(s.Coat)))
 	if *size != "" {
 		a.settings.Size = cat.Heights[pick("size", *size, []string{"small", "medium", "large", "extra"}, 1)]
 	}

@@ -14,7 +14,7 @@ type Settings struct {
 
 func Defaults() Settings { return Settings{Size: 56, Gap: 8, Speed: 64} }
 func (s Settings) Valid() bool {
-	return s.Coat <= Ginger && s.Size >= 32 && s.Size <= 116 && s.Gap >= 0 && s.Gap <= 32 && s.Speed >= 0 && s.Speed <= 100
+	return int(s.Coat) < Coats && s.Size >= 32 && s.Size <= 116 && s.Gap >= 0 && s.Gap <= 32 && s.Speed >= 0 && s.Speed <= 100
 }
 
 var Heights = [...]int{38, 56, 78, 104}
@@ -251,11 +251,12 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 	h := math.Round(f.heading*90) / 90
 	pose := Pose{Action: action, Phase: phase, Heading: h, Coat: s.Coat}
 	gap := float64(s.Gap) * scale
-	reach := 35*k + gap
+	build := s.Coat.build()
+	reach := (35+build.HeadX+build.Ahead)*k + gap
 	vertical := -gap * .34
 	if action == Grab || action == Tap {
-		reach = 34 * k
-		vertical = 2.5 * k
+		ahead, up := build.Touch() // the paws or beak land on the hotspot
+		reach, vertical = ahead*k, up*k
 	}
 	if nearTop {
 		reach = math.Max(reach, 40*k)
@@ -264,7 +265,7 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 	// The head leans over a cursor travelling straight upward. Keep the
 	// hotspot clear of its silhouette even while the cat is facing away.
 	if sn < 0 {
-		reach += k * math.Pow(-sn, 3) * 55
+		reach += k * math.Pow(-sn, 3) * (55 + build.Above)
 	}
 	origin := image.Pt(int(math.Round(f.x-cs*reach)), int(math.Round(f.y-sn*reach*Pitch+vertical)))
 	return Scene{pose, origin, height}

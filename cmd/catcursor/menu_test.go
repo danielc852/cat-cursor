@@ -34,6 +34,32 @@ func TestMenuSavesPreferences(t *testing.T) {
 	}
 }
 
+func TestMenuListsEveryAnimal(t *testing.T) {
+	a := app{settings: cat.Defaults(), config: ""}
+	used := map[int]bool{toggle: true, nap: true, still: true, reset: true, quit: true, settingsWindow: true}
+	for _, g := range a.groups() {
+		for i := range g.labels {
+			if used[g.base+i] {
+				t.Errorf("menu id %d is used twice", g.base+i)
+			}
+			used[g.base+i] = true
+		}
+	}
+	names := a.groups()[0].labels
+	if len(names) != cat.Coats || len(names) != 32 {
+		t.Fatalf("menu lists %d animals", len(names))
+	}
+	for i, name := range names {
+		a.choose(coatFirst + i)
+		if int(a.settings.Coat) != i || !a.settings.Valid() || a.settings.Coat.Name() != name {
+			t.Errorf("menu cannot choose %s", name)
+		}
+	}
+	if a.pauseTitle() != "Pause turtle" {
+		t.Error("pause does not name the animal")
+	}
+}
+
 type dummy struct {
 	visible      bool
 	draws, hides int

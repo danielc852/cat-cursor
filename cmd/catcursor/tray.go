@@ -46,8 +46,8 @@ func (t *tray) build() {
 	systray.SetIcon(cat.TrayIcon(t.coat, runtime.GOOS == "windows"))
 	systray.SetTitle(title)
 	systray.SetTooltip(title)
-	t.watch(settingsWindow, systray.AddMenuItem("Settings…", "Try the cats and adjust tracking"))
-	t.watch(toggle, systray.AddMenuItem(a.pauseTitle(), "Show or hide the cat"))
+	t.watch(settingsWindow, systray.AddMenuItem("Settings…", "Choose an animal and adjust tracking"))
+	t.watch(toggle, systray.AddMenuItem(a.pauseTitle(), "Show or hide your companion"))
 	systray.AddSeparator()
 	for _, g := range a.groups() {
 		parent := systray.AddMenuItem(g.title, "")

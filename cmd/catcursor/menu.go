@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
 	"catcursor/internal/cat"
 )
@@ -15,10 +16,10 @@ const (
 	reset          = 4
 	quit           = 5
 	settingsWindow = 6
-	coatFirst      = 10
 	sizeFirst      = 20
 	gapFirst       = 30
 	speedFirst     = 40
+	coatFirst      = 100 // last, with room for every animal
 )
 
 type option struct {
@@ -34,19 +35,27 @@ type group struct {
 
 func (a *app) groups() []group {
 	s := a.settings
+	names := make([]string, cat.Coats)
+	for i := range names {
+		names[i] = cat.Coat(i).Name()
+	}
 	return []group{
-		{"Cat", coatFirst, int(s.Coat), []string{"Black", "Orange tabby"}},
-		{"Cat size", sizeFirst, slices.Index(cat.Heights[:], s.Size), []string{"Small", "Medium", "Large", "Extra large"}},
+		{"Animal", coatFirst, int(s.Coat), names},
+		{"Size", sizeFirst, slices.Index(cat.Heights[:], s.Size), []string{"Small", "Medium", "Large", "Extra large"}},
 		{"Pointer gap", gapFirst, slices.Index(cat.Gaps[:], s.Gap), []string{"Close", "Normal", "Wide"}},
 		{"Max follow speed", speedFirst, slices.Index(cat.Speeds[:], s.Speed), []string{"Slow chase", "Quick chase", "Instant"}},
 	}
 }
 
 func (a *app) pauseTitle() string {
-	if a.paused {
-		return "Resume cat"
+	name := "cat"
+	if a.settings.Coat > cat.Ginger {
+		name = strings.ToLower(a.settings.Coat.Name())
 	}
-	return "Pause cat"
+	if a.paused {
+		return "Resume " + name
+	}
+	return "Pause " + name
 }
 
 func (a *app) options() []option {
@@ -70,7 +79,7 @@ func (a *app) choose(id int) bool {
 		s.Still = !s.Still
 	case id == reset:
 		*s = cat.Defaults()
-	case id >= coatFirst && id < coatFirst+2:
+	case id >= coatFirst && id < coatFirst+cat.Coats:
 		s.Coat = cat.Coat(id - coatFirst)
 	case id >= sizeFirst && id < sizeFirst+4:
 		s.Size = cat.Heights[id-sizeFirst]

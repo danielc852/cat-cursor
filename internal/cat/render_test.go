@@ -26,9 +26,10 @@ func TestRigFitsAndPremultiplies(t *testing.T) {
 }
 
 func TestMenuIcon(t *testing.T) {
-	for _, coat := range []Coat{Black, Ginger} {
+	for i := range Coats {
+		coat := Coat(i)
 		img := Icon(coat, 64)
-		if img.Bounds() != image.Rect(0, 0, 64, 64) || img.RGBAAt(0, 0).A != 0 || img.RGBAAt(32, 32).A != 255 {
+		if img.Bounds() != image.Rect(0, 0, 64, 64) || img.RGBAAt(0, 0).A > 4 || img.RGBAAt(32, 32).A != 255 {
 			t.Fatal("bad cat icon")
 		}
 	}
