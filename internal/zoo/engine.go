@@ -21,6 +21,12 @@ const (
 	Wake
 	Purr
 	Tumble
+	Look
+	Groom
+	Stretch
+	Chase
+	Jump
+	Dance
 )
 
 type Pose struct {
@@ -243,6 +249,12 @@ func (r rig) snores(v vec, lift float64) {
 			c.disc(dx+w*t, dy+w*3, 7000, .88*w, id)
 		}
 	}
+}
+
+func (r rig) notes(v vec, lift float64) {
+	c, id := r.c, r.soft(0x4a4544)
+	x, y := c.cx+v.x*c.k, c.cy+(v.y*Pitch-v.z*rise-lift)*c.k
+	Notes(c.pose.Phase, func(dx, dy, w float64) { c.disc(x+dx*c.k, y+dy*c.k, 7000, w*c.k, id) })
 }
 
 // Render draws one animal. As with the cat, height is the pixel height of 66

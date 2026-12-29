@@ -162,3 +162,98 @@ func TestNegativeAndScaledDisplays(t *testing.T) {
 		}
 	}
 }
+
+func TestFidgets(t *testing.T) {
+	s, m := Defaults(), middle()
+	var f Follower
+	seen := map[Action]bool{}
+	for rest := 0; rest < 3; rest++ {
+		asleep := false
+		for i := 0; i < 450; i++ {
+			sc := f.Advance(dt, m, s)
+			seen[sc.Pose.Action] = true
+			asleep = sc.Pose.Action == Sleep
+		}
+		if !asleep {
+			t.Fatal("fidgets delay the nap")
+		}
+		m.Pointer.X += 40
+		f.Advance(dt, m, s)
+	}
+	for a := Look; a <= Dance; a++ {
+		if a != Jump && !seen[a] {
+			t.Errorf("never plays action %d", a)
+		}
+	}
+	// Moving the pointer interrupts a fidget at once.
+	f = Follower{}
+	for i := 0; i < 150; i++ {
+		f.Advance(dt, m, s)
+	}
+	if !fidget(f.act) {
+		t.Fatalf("no fidget at rest, got %d", f.act)
+	}
+	m.Pointer.X += 30
+	if sc := f.Advance(dt, m, s); !moving(sc.Pose.Action) {
+		t.Fatalf("fidget continues while following, got %d", sc.Pose.Action)
+	}
+	// Reduce motion keeps the companion still.
+	f, s.Still = Follower{}, true
+	for i := 0; i < 400; i++ {
+		if sc := f.Advance(dt, m, s); sc.Pose.Action != Idle {
+			t.Fatal("reduced-motion cat fidgets")
+		}
+	}
+}
+
+func TestDoubleClickHops(t *testing.T) {
+	for _, wait := range []int{6, 40} {
+		var f Follower
+		s, m := Defaults(), middle()
+		f.Advance(dt, m, s)
+		var sc Scene
+		for click := 0; click < 2; click++ {
+			m.Buttons = Primary
+			sc = f.Advance(dt, m, s)
+			if click == 0 && sc.Pose.Action != Tap {
+				t.Fatal("a single click must tap")
+			}
+			m.Buttons = 0
+			for i := 0; click == 0 && i < wait; i++ {
+				f.Advance(dt, m, s)
+			}
+		}
+		want := Jump
+		if wait == 40 {
+			want = Tap
+		}
+		if sc.Pose.Action != want {
+			t.Fatalf("second click after %d frames gave %d, want %d", wait, sc.Pose.Action, want)
+		}
+	}
+}
+
+func TestTripleClickDances(t *testing.T) {
+	var f Follower
+	s, m := Defaults(), middle()
+	f.Advance(dt, m, s)
+	var sc Scene
+	for i := 0; i < 3*12; i++ {
+		m.Buttons = 0
+		if i%12 < 5 {
+			m.Buttons = Primary
+		}
+		sc = f.Advance(dt, m, s)
+	}
+	m.Pointer.X++ // a slip of the hand
+	for i := 0; i < 60; i++ {
+		sc = f.Advance(dt, m, s)
+	}
+	if sc.Pose.Action != Dance {
+		t.Fatalf("triple-click gave %d", sc.Pose.Action)
+	}
+	m.Pointer.X += 40
+	if sc = f.Advance(dt, m, s); !moving(sc.Pose.Action) {
+		t.Fatal("dance continues while following")
+	}
+}

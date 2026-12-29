@@ -4,7 +4,7 @@
 [![Total downloads](https://img.shields.io/github/downloads/danielc852/cat-cursor/total?label=Downloads&color=476592&cacheSeconds=300)](https://github.com/danielc852/cat-cursor/releases)
 [![Windows, macOS and Linux](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-38414b)](#download)
 
-A black cat with gold eyes, an orange tabby or one of 30 other animals follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through your companion.
+One of ten cats or 30 other animals follows your pointer across desktop apps. Your usual cursor stays visible, and clicks go straight through your companion.
 
 ![Cat Cursor demo: a black cat follows the pointer, runs, taps, holds on to a dragged photo, purrs, tumbles and naps, then turns into an orange tabby in Settings](docs/cat-cursor-demo.webp)
 
@@ -13,6 +13,8 @@ A black cat with gold eyes, an orange tabby or one of 30 other animals follows y
 ![A black cat and an orange tabby chase, tap and hold on to their pointers](docs/demo.gif)
 
 *The demo shows both coats side by side and speeds up the nap. On your desktop, you pick one companion.*
+
+![Ten cats: black, orange tabby, Siamese, calico, tuxedo, silver tabby, Persian, Scottish Fold, Sphynx and Bengal](docs/cats.png)
 
 ![Thirty animals in three rows, from a dog, fox and rabbit to an owl, frog and turtle](docs/animals.png)
 
@@ -41,19 +43,20 @@ Windows builds are unsigned. The Mac app has no Developer ID signature or notari
 
 - **Move slowly, then flick the mouse.** The cat goes from a walk to a run.
 - **Click or drag.** Left-click for a paw tap, right-click for a stretch, or drag to see both paws hold on. Birds use their beak and wings.
+- **Double-click or triple-click.** Two clicks make the cat hop, three make it dance.
 - **Wiggle the pointer from side to side.** Try a gentle wiggle for a purr or a quick shake for a tumble.
-- **Leave the mouse still for seven seconds.** The cat curls up for a nap.
+- **Rest the mouse.** After a couple of seconds the cat looks around, washes its face, stretches with a yawn, chases its tail or dances. After seven seconds it curls up for a nap.
 
 ## Choose and customize your animal
 
-Open **Settings** from the cat icon near the Windows clock (check hidden icons), in the Mac menu bar or in the Linux system tray. On GNOME, use the presets in the top panel, which offer the two cats.
+Open **Settings** from the cat icon near the Windows clock (check hidden icons), in the Mac menu bar or in the Linux system tray. On GNOME, use the presets in the top panel, which offer the black cat and orange tabby. The extension does not have the hop or the resting moves.
 
-<img src="docs/settings.png" alt="Cat Cursor settings with a live preview, a grid of 32 animal portraits, sliders for size, gap and speed, and a sleep switch" width="360">
+<img src="docs/settings.png" alt="Cat Cursor settings with a live preview, a grid of 40 animal portraits, sliders for size, gap and speed, and a sleep switch" width="360">
 
 Pick a portrait, then move the pointer inside the preview. Adjust the animal’s size, the gap from the pointer and the maximum follow speed. Set speed to **100%** for instant tracking.
 
 - **Keyboard** — Tab moves between controls. Arrow keys choose an animal or adjust a slider, Space picks the next animal or switches the sleep setting, and Esc closes the window.
-- **Reduce motion** keeps the animal still as it follows. **Sleep when idle** controls naps.
+- **Reduce motion** keeps the animal still as it follows and at rest. **Sleep when idle** controls naps.
 - **Pause** hides the companion. On Windows, Ctrl+Alt+Shift+C toggles it when the shortcut is available.
 - **Quit Cat Cursor** closes the app. On X11 without a StatusNotifier tray, press Ctrl+C in the terminal.
 

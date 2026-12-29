@@ -21,12 +21,18 @@ const (
 	Wake
 	Purr
 	Tumble
+	Look
+	Groom
+	Stretch
+	Chase
+	Jump
+	Dance
 )
 
 type Coat uint8
 
 // The first two coats belong to the cat in this package. Every later value is
-// an animal from the zoo, in the order of zoo.Animals.
+// a companion from the zoo, in the order of zoo.Animals.
 const (
 	Black Coat = iota
 	Ginger
@@ -45,6 +51,9 @@ func (c Coat) Name() string {
 	}
 	return zoo.Animals[c-firstAnimal].Name
 }
+
+// IsCat reports whether the companion is a cat of any breed.
+func (c Coat) IsCat() bool { return c < firstAnimal || zoo.Animals[c-firstAnimal].Cat }
 
 // build returns an animal's proportions. The cat's are all zero.
 func (c Coat) build() zoo.Build {
@@ -174,6 +183,13 @@ func (r rig) pose(p Pose) {
 		r.origin = r.origin.add(r.up.mul(-14))
 		step = 8 * jump
 	}
+	fid := zoo.Move(zoo.Action(p.Action), p.Phase)
+	gait := t
+	if fid.Pace != 0 {
+		travel, step, gait = fid.Travel, fid.Step, t*fid.Pace
+	}
+	r.origin.z += fid.Lift
+	jump = math.Max(jump, fid.Tuck)
 	nod, tilt, turn, fold := -.16, .035*sn, 0., .0
 	if !moving {
 		// During a pause, keep an eye on the person holding the mouse.
@@ -224,6 +240,15 @@ func (r rig) pose(p Pose) {
 		skull.z += 3 * stretch
 		nod -= .39 * stretch
 	}
+	nod, tilt, turn, fold = nod+fid.Nod, tilt+fid.Tilt, turn+fid.Turn, fold+fid.Fold
+	rump.z += fid.Rump
+	chest.z += fid.Chest
+	skull = skull.add(vec{fid.SkullX, 0, fid.SkullZ})
+	if fid.Rear > 0 {
+		rump = rump.add(vec{4 * fid.Rear, -2.5 * fid.Sway, 0})
+		chest = chest.add(vec{-9 * fid.Rear, 1.5 * fid.Sway, 11 * fid.Rear})
+		skull = skull.add(vec{-10 * fid.Rear, 3 * fid.Sway, 13 * fid.Rear})
+	}
 	r.shadowSize = 1. - .25*jump
 	r.ball(rump, 10.6, body)
 	r.ball(chest, 10.2, body)
@@ -242,8 +267,8 @@ func (r rig) pose(p Pose) {
 			if !front {
 				hip = rump
 			}
-			hip.y = d * 5.7
-			phase := t + float64(pair+side)*math.Pi
+			hip.y += d * 5.7
+			phase := gait + float64(pair+side)*math.Pi
 			if sprint {
 				phase = t + float64(pair)*math.Pi + d*.47
 			}
@@ -259,6 +284,16 @@ func (r rig) pose(p Pose) {
 				foot.x += 4
 				foot.y *= .8
 			}
+			if front {
+				foot.x += fid.Reach + 5*fid.Tuck
+				foot = blend(foot, chest.add(vec{12, d*10 + 2*fid.Sway, 1 + 5*d*fid.Sway}), fid.Rear)
+				if fid.Paw > 0 && zoo.Near(d, p.Heading) {
+					foot = blend(foot, vec{skull.x + 14.5, d * 10.5, skull.z - 6 + 3.5*fid.Lick}, fid.Paw)
+				}
+			} else {
+				foot.x -= 5 * fid.Tuck
+			}
+			foot.z += 3 * fid.Tuck
 			if tap && front && ((p.Action == Tap) == (side == 1)) {
 				toe := vec{32, .5, 3.1}
 				if p.Action == Reach {
@@ -314,6 +349,9 @@ func (r rig) pose(p Pose) {
 		r.ball(curve(a, b, c, tip, u), 3.56-1.74*u, tail)
 	}
 	r.face(skull, 14.4, nod, tilt, turn, fold)
+	if p.Action == Dance {
+		r.notes(r.pos(skull), p.Phase)
+	}
 	if sleeping {
 		r.snores(r.pos(skull), p.Phase)
 	}

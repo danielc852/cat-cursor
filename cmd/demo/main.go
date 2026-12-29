@@ -79,16 +79,21 @@ func palette() color.Palette {
 	return p
 }
 
-// animals lines up every companion other than the two cats.
-func animals() *image.RGBA {
-	const columns, side = 10, 136
-	const first = int(cat.Ginger) + 1
-	img := image.NewRGBA(image.Rect(0, 0, columns*side, (cat.Coats-first+columns-1)/columns*side))
+// lineup shows either every cat or every other animal.
+func lineup(cats bool, columns int) *image.RGBA {
+	const side = 136
+	var coats []cat.Coat
+	for i := range cat.Coats {
+		if c := cat.Coat(i); c.IsCat() == cats {
+			coats = append(coats, c)
+		}
+	}
+	img := image.NewRGBA(image.Rect(0, 0, columns*side, (len(coats)+columns-1)/columns*side))
 	draw.Draw(img, img.Rect, image.NewUniform(color.RGBA{242, 239, 222, 255}), image.Point{}, draw.Src)
 	var r cat.Renderer
-	for i := first; i < cat.Coats; i++ {
-		f := r.Render(cat.Pose{Coat: cat.Coat(i), Heading: math.Pi - .81}, 84)
-		cell := image.Pt((i-first)%columns*side+side/2, (i-first)/columns*side+side/2)
+	for i, c := range coats {
+		f := r.Render(cat.Pose{Coat: c, Heading: math.Pi - .81}, 84)
+		cell := image.Pt(i%columns*side+side/2, i/columns*side+side/2)
 		at := cell.Sub(f.Ink.Min.Add(f.Ink.Max).Div(2))
 		draw.Draw(img, f.Image.Rect.Add(at), f.Image, image.Point{}, draw.Over)
 	}
@@ -100,7 +105,8 @@ func main() {
 	var model panel.Model
 	model.Show()
 	must(os.WriteFile("docs/settings.png", cat.PNG(model.Draw(cat.Defaults(), image.Pt(2*panel.Width, 2*panel.Height), image.Pt(-1, -1), 0, time.Now())), 0644))
-	must(os.WriteFile("docs/animals.png", cat.PNG(animals()), 0644))
+	must(os.WriteFile("docs/animals.png", cat.PNG(lineup(false, 10)), 0644))
+	must(os.WriteFile("docs/cats.png", cat.PNG(lineup(true, 5)), 0644))
 	p := palette()
 	movie := gif.GIF{LoopCount: 0}
 	cache := make(map[color.RGBA]byte)
