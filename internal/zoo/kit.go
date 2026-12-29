@@ -8,7 +8,13 @@ func both(f func(d float64)) { f(-1); f(1) }
 
 // Pointed ear with the cat's taper. at is the base on a unit head; reach is the tip offset.
 func (h head) point(base, tip vec, w float64, outer, inner uint8) {
+	h.points(base, tip, w, func(float64) uint8 { return outer }, inner)
+}
+
+// points lets the two ears differ in colour. d is -1 or 1.
+func (h head) points(base, tip vec, w float64, colour func(d float64) uint8, inner uint8) {
 	both(func(d float64) {
+		outer := colour(d)
 		for i := 0; i <= 30; i++ {
 			t := float64(i) / 30
 			fold := h.fold * t

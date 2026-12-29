@@ -3,6 +3,8 @@ package cat
 import (
 	"image"
 	"math"
+
+	"catcursor/internal/zoo"
 )
 
 // Size and gap use logical desktop units. A speed of 100 removes lag.
@@ -61,6 +63,9 @@ type Follower struct {
 	elapsed, duration               float64
 	horizontal, age, cooldown       float64
 	flips                           int
+	tapped, rest                    float64 // since the last click, and until the next fidget
+	turn                            int     // next fidget
+	taps                            int     // clicks in quick succession
 }
 
 func (f *Follower) gestureFor(kind Action, seconds float64) {
@@ -101,6 +106,37 @@ func (f *Follower) shake(dx, dt, k float64) {
 	}
 }
 
+// Fidgets fill the wait before a nap, two per rest, in this order.
+var fidgets = [...]struct {
+	act     Action
+	seconds float64
+}{{Look, 1.7}, {Groom, 2.2}, {Stretch, 1.9}, {Chase, 1.3}, {Dance, danceTime}}
+
+const (
+	danceTime  = 2.6
+	firstRest  = 2.2
+	secondRest = 4.7
+	laterRest  = 5. // between fidgets when the companion never naps
+)
+
+func fidget(a Action) bool { return a >= Look && a <= Chase || a == Dance }
+
+func (f *Follower) fidget(s Settings) {
+	if s.Still || f.idle < f.rest || f.elapsed < f.duration {
+		return
+	}
+	next := f.rest + laterRest
+	if f.rest < secondRest {
+		next = secondRest
+	} else if f.rest > secondRest && !s.NoSleep {
+		return // nap time
+	}
+	f.rest = next
+	v := fidgets[f.turn%len(fidgets)]
+	f.turn++
+	f.gestureFor(v.act, v.seconds)
+}
+
 func toward(from, to, t float64) float64 {
 	return from + math.Remainder(to-from, tau)*t
 }
@@ -121,7 +157,7 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 		if left {
 			angle = math.Pi - angle
 		}
-		*f = Follower{ready: true, left: left, previous: m, x: x, y: y, aimX: x, aimY: y, heading: angle, want: angle, pressed: m.Pointer}
+		*f = Follower{ready: true, left: left, previous: m, x: x, y: y, aimX: x, aimY: y, heading: angle, want: angle, pressed: m.Pointer, tapped: 1, rest: firstRest, turn: f.turn}
 	}
 	dt = clamp(dt, .001, .12)
 	dx, dy := float64(m.Pointer.X-f.previous.Pointer.X), float64(m.Pointer.Y-f.previous.Pointer.Y)
@@ -130,11 +166,16 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 	f.speed += (distance/dt - f.speed) * (1 - math.Exp(-dt*15))
 	f.idle += dt
 	f.elapsed += dt
+	f.tapped += dt
 	if distance > 0 || m.Buttons != 0 || down != 0 {
 		if f.act == Sleep && distance < 8*k {
 			f.gestureFor(Wake, .53)
 		}
-		f.idle = 0
+		// The small slip of a hand after a triple-click does not end a dance.
+		if fidget(f.gesture) && (f.gesture != Dance || distance > 2*scale) {
+			f.duration = 0
+		}
+		f.idle, f.rest = 0, firstRest
 	}
 	if m.Buttons == 0 {
 		f.shake(dx, dt, k)
@@ -144,15 +185,28 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 	}
 	if down != 0 {
 		if down&Primary != 0 {
+			if f.tapped >= .35 {
+				f.taps = 0
+			}
+			f.taps++
+			f.tapped = 0
 			f.pressed = m.Pointer
 			f.drag = false
 		}
 		if down&Secondary != 0 {
 			f.gestureFor(Reach, .4)
+		} else if down&Primary != 0 && f.taps >= 3 {
+			// More clicks let the dance play on.
+			if f.gesture != Dance || f.elapsed >= f.duration {
+				f.gestureFor(Dance, danceTime)
+			}
+		} else if down&Primary != 0 && f.taps == 2 {
+			f.gestureFor(Jump, .56)
 		} else {
 			f.gestureFor(Tap, .32)
 		}
 	}
+	f.fidget(s)
 	if m.Buttons&Primary == 0 {
 		f.drag = false
 	} else if math.Hypot(float64(m.Pointer.X-f.pressed.X), float64(m.Pointer.Y-f.pressed.Y)) > 3*scale {
@@ -249,7 +303,9 @@ func (f *Follower) Advance(dt float64, m Sample, s Settings) Scene {
 		phase = math.Floor(phase*36) / 36
 	}
 	h := math.Round(f.heading*90) / 90
-	pose := Pose{Action: action, Phase: phase, Heading: h, Coat: s.Coat}
+	// A tail chase turns on the spot, so the place beside the pointer still
+	// follows the resting heading.
+	pose := Pose{Action: action, Phase: phase, Heading: h + zoo.Spin(zoo.Action(action), phase), Coat: s.Coat}
 	gap := float64(s.Gap) * scale
 	build := s.Coat.build()
 	reach := (35+build.HeadX+build.Ahead)*k + gap

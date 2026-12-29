@@ -110,6 +110,11 @@ func (r *Renderer) flash(foot vec, intensity float64) {
 	}
 }
 
+func (r *Renderer) notes(v vec, phase float64) {
+	x, y := r.cx+v.x*r.k, r.cy+(v.y*Pitch-v.z*rise-24.5)*r.k
+	zoo.Notes(phase, func(dx, dy, w float64) { r.disc(x+dx*r.k, y+dy*r.k, 1800, w*r.k, line) })
+}
+
 func (r *Renderer) snores(v vec, phase float64) {
 	x, y := r.cx+(v.x-1)*r.k, r.cy+(v.y*Pitch-v.z*rise-26)*r.k
 	for j := 0; j < 2; j++ {
@@ -156,6 +161,11 @@ const (
 	orange rgb = 0xf18b32
 )
 
+func (r *Renderer) yawning() bool { return zoo.Yawning(zoo.Action(r.last.Action), r.last.Phase) }
+func inMouth(s, u float64) bool {
+	return math.Abs(s) < .18 && u < -.21 && s*s*1.24+(u+.37)*(u+.37) < .026
+}
+
 func (r *Renderer) faceColor(x, y, z float64) rgb {
 	delta := vec{x, y*Pitch + z*rise, z*Pitch - y*rise}.add(r.headPos.mul(-1)).mul(1 / r.headRadius)
 	f, s, u := delta.dot(r.look), delta.dot(r.right), delta.dot(r.crown)
@@ -177,9 +187,8 @@ func (r *Renderer) faceColor(x, y, z float64) rgb {
 	}
 	// Tangent-plane coordinates curve both eyes around the head.
 	a, b := math.Abs(s)*.893-f*.45, u+.012
-	if r.last.Action == Sleep || r.last.Action == Purr ||
-		(r.last.Action == Idle && r.last.Phase > .74 && r.last.Phase < .79) {
-		if r.last.Action == Purr {
+	if zoo.Lids(zoo.Action(r.last.Action), r.last.Phase) && !(r.yawning() && inMouth(s, u)) {
+		if zoo.Smiling(zoo.Action(r.last.Action)) {
 			b = -b
 		}
 		if math.Abs(a) < .202 && math.Abs(b+.058-2.8*a*a) < .042 {
@@ -187,13 +196,11 @@ func (r *Renderer) faceColor(x, y, z float64) rgb {
 		}
 		return fur
 	}
-	if r.last.Action == Wake && r.last.Phase > .20 && r.last.Phase < .75 && math.Abs(s) < .18 && u < -.21 {
-		if s*s*1.24+(u+.37)*(u+.37) < .026 {
-			if u < -.4 {
-				return 0xff8390
-			}
-			return 0xa12d43
+	if r.yawning() && inMouth(s, u) {
+		if u < -.4 {
+			return 0xff8390
 		}
+		return 0xa12d43
 	}
 	if a*a+b*b > .068 {
 		return fur

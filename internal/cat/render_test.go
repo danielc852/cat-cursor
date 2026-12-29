@@ -8,7 +8,7 @@ import (
 
 func TestRigFitsAndPremultiplies(t *testing.T) {
 	var r Renderer
-	for action := Idle; action <= Tumble; action++ {
+	for action := Idle; action <= Dance; action++ {
 		for i := 0; i < 28; i++ {
 			p := Pose{Action: action, Heading: math.Pi * float64(i) / 14, Phase: math.Mod(float64(i)*.41, 1), Coat: Coat(i % 2)}
 			frame := r.Render(p, 56)

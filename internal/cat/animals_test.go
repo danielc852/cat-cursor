@@ -11,7 +11,7 @@ func TestAnimalsFitAndPremultiply(t *testing.T) {
 		t.Run(c.Name(), func(t *testing.T) {
 			t.Parallel()
 			var r Renderer
-			for action := Idle; action <= Tumble; action++ {
+			for action := Idle; action <= Dance; action++ {
 				for i := 0; i < 16; i++ {
 					p := Pose{Action: action, Heading: math.Pi * float64(i) / 8, Phase: math.Mod(float64(i)*.41, 1), Coat: c}
 					frame := r.Render(p, 40)

@@ -49,7 +49,7 @@ func (a *app) groups() []group {
 
 func (a *app) pauseTitle() string {
 	name := "cat"
-	if a.settings.Coat > cat.Ginger {
+	if !a.settings.Coat.IsCat() {
 		name = strings.ToLower(a.settings.Coat.Name())
 	}
 	if a.paused {

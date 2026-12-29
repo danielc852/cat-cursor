@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-const Width, Height = 440, 668
-const firstY, spacing = 460, 61
+const Width, Height = 440, 712
+const firstY, spacing = 504, 61
 const sliderStart, sliderEnd = 31, 409
 
 // The portraits sit in a grid between the preview and the sliders.

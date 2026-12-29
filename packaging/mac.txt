@@ -5,7 +5,7 @@ not been signed with a Developer ID or notarized. macOS may block it.
 A source build is available in the accompanying project.
 
 Open Cat Cursor.app. The cat icon appears in the menu bar. Select Settings
-to choose from two cats and 30 other animals, change size and spacing, or
+to choose from ten cats and 30 other animals, change size and spacing, or
 set the follow speed to Instant. You can also use the presets in the menu.
 
 The floating cat ignores clicks. The native pointer stays visible so text,

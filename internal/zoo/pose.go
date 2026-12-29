@@ -21,6 +21,7 @@ type Eyes struct {
 
 type Animal struct {
 	Name  string
+	Cat   bool // a breed of cat rather than another animal
 	Build Build
 	Eyes  Eyes
 	Fur   rgb
@@ -38,6 +39,7 @@ type motion struct {
 	moving, sprint, sleeping, tap  bool
 	rump, chest, skull             vec
 	coat                           uint8
+	fid                            Fidget
 }
 
 type head struct {
@@ -70,8 +72,14 @@ func (a *Animal) eye(m *motion, f, s, u float64) (rgb, bool) {
 	}
 	k := 1 / or(e.Size, 1)
 	x, y := (math.Abs(s)*.893-f*.45*or(e.Gap, 1))*k, (u+.012-e.Up)*k
-	if m.Action == Sleep || m.Action == Purr || (m.Action == Idle && m.Phase > .74 && m.Phase < .79) {
-		if m.Action == Purr {
+	if a.Cat && Yawning(m.Action, m.Phase) && u < -.21 && s*s*1.24+sq(u+.40) < .026 {
+		if u < -.43 {
+			return 0xff8390, true
+		}
+		return 0xa12d43, true
+	}
+	if Lids(m.Action, m.Phase) {
+		if Smiling(m.Action) {
 			y = -y
 		}
 		return e.Ring, math.Abs(x) < .202 && math.Abs(y+.058-2.8*x*x) < .042
@@ -113,7 +121,7 @@ func (a *Animal) face(r rig, m *motion, nod, tilt, turn float64) {
 
 func (a *Animal) draw(r rig) {
 	p := r.c.pose
-	m := &motion{Pose: p, t: p.Phase * tau}
+	m := &motion{Pose: p, t: p.Phase * tau, fid: Move(p.Action, p.Phase)}
 	m.sn, m.cs = math.Sincos(m.t)
 	m.moving = p.Action == Run || p.Action == Walk || p.Action == Grab
 	m.sprint = p.Action == Run
@@ -166,7 +174,8 @@ func (m *motion) mood(nod, tilt, turn float64) (float64, float64, float64) {
 		nod += .15 * m.stretch
 		m.fold = .17 * m.stretch
 	}
-	return nod, tilt, turn
+	m.fold += m.fid.Fold
+	return nod + m.fid.Nod, tilt + m.fid.Tilt, turn + m.fid.Turn
 }
 
 func (a *Animal) quad(r rig, m *motion) {
@@ -183,6 +192,11 @@ func (a *Animal) quad(r rig, m *motion) {
 	if jump > 0 {
 		step = 8 * jump
 	}
+	fid, gait := m.fid, m.t
+	if fid.Pace != 0 {
+		travel, step, gait = fid.Travel, fid.Step, m.t*fid.Pace
+	}
+	r.origin.z += fid.Lift
 	nod, tilt, turn := m.mood(-.16, .035*m.sn, 0)
 	lift := b.Leg + (fat-1)*7
 	m.rump = vec{-10 * ln, 0, 14 + bounce + lift}
@@ -208,7 +222,15 @@ func (a *Animal) quad(r rig, m *motion) {
 		nod -= .39 * m.stretch
 	}
 	m.skull.z -= .75 * b.Neck * jump // tuck a long neck into the roll
-	r.c.shadowSize = 1. - .25*jump
+	m.rump.z += fid.Rump
+	m.chest.z += fid.Chest
+	m.skull = m.skull.add(vec{fid.SkullX, 0, fid.SkullZ})
+	if fid.Rear > 0 {
+		m.rump = m.rump.add(vec{4 * ln * fid.Rear, -2.5 * fid.Sway, 0})
+		m.chest = m.chest.add(vec{-9 * ln * fid.Rear, 1.5 * fid.Sway, 11 * fid.Rear})
+		m.skull = m.skull.add(vec{-10 * ln * fid.Rear, 3 * fid.Sway, 13 * fid.Rear})
+	}
+	r.c.shadowSize = 1. - .25*math.Max(jump, fid.Tuck)
 	r.c.shadowLen = ln
 	mid := blend(m.rump, m.chest, .5)
 	coat := r.to(mid).shader(1, func(q vec) rgb {
@@ -234,8 +256,8 @@ func (a *Animal) quad(r rig, m *motion) {
 			if !front {
 				hip = m.rump
 			}
-			hip.y = d * (5.7*fat + b.Wide*.5)
-			phase := m.t + float64(pair+side)*math.Pi
+			hip.y += d * (5.7*fat + b.Wide*.5)
+			phase := gait + float64(pair+side)*math.Pi
 			if m.sprint {
 				phase = m.t + float64(pair)*math.Pi + d*.47
 			}
@@ -250,6 +272,18 @@ func (a *Animal) quad(r rig, m *motion) {
 				foot.x += 4
 				foot.y *= .8
 			}
+			if front {
+				foot.x += fid.Reach + 5*fid.Tuck
+				foot = blend(foot, m.chest.add(vec{12, d*(10*fat+b.Wide) + 2*fid.Sway, 1 + 5*d*fid.Sway}), fid.Rear)
+				if fid.Paw > 0 && Near(d, m.Heading) {
+					// Tall animals only lift the foot part of the way.
+					lick := vec{m.skull.x + 14.5, d * 10.5, math.Min(m.skull.z-6, m.chest.z+9) + 3.5*fid.Lick}
+					foot = blend(foot, lick, fid.Paw)
+				}
+			} else {
+				foot.x -= 5 * fid.Tuck
+			}
+			foot.z += 3 * fid.Tuck
 			if m.tap && front && ((m.Action == Tap) == (side == 1)) {
 				toe := vec{32 + b.HeadX, .5, 3.1}
 				if m.Action == Reach {
@@ -298,6 +332,9 @@ func (a *Animal) quad(r rig, m *motion) {
 	if m.sleeping {
 		r.snores(r.pos(m.skull), 26+(or(b.HeadR, 1)-1)*14)
 	}
+	if m.Action == Dance {
+		r.notes(r.pos(m.skull), 26)
+	}
 }
 
 // A peck lowers the head by peckX and peckZ. The beak meets the pointer at
@@ -332,8 +369,14 @@ func (a *Animal) bird(r rig, m *motion) {
 			travel, step, bounce, sway = 9, 6, 2.2+2*math.Cos(2*m.t), .13*m.sn
 		}
 	}
+	fid, gait := m.fid, m.t
+	if fid.Pace != 0 {
+		travel, step, gait = fid.Travel, fid.Step, m.t*fid.Pace
+	}
 	r, jump := tumble(r, m)
+	r.origin.z += fid.Lift
 	nod, tilt, turn := m.mood(-.14, .035*m.sn, 0)
+	sway += .20 * fid.Sway
 	tilt += sway * .6
 	body := vec{-2, 0, 17 + b.Leg + bounce}
 	m.skull = b.head().add(vec{0, 0, bounce})
@@ -378,6 +421,17 @@ func (a *Animal) bird(r rig, m *motion) {
 		nod -= .45 * m.stretch
 		m.flap += 1.15 * m.stretch
 	}
+	m.flap += fid.Wings
+	if m.Action == Groom {
+		// Preen: turn back and nibble at a wing.
+		if Near(1, m.Heading) {
+			turn += .95 * fid.Paw
+		} else {
+			turn -= .95 * fid.Paw
+		}
+		nod += .22 * fid.Paw
+		m.skull.x -= 2 * fid.Paw
+	}
 	m.skull.x += peckX * bite
 	m.skull.z -= peckZ * bite
 	nod += .26 * bite
@@ -400,7 +454,7 @@ func (a *Animal) bird(r rig, m *motion) {
 	r.limb(body.add(vec{1, 0, 3}), blend(body, m.skull, .6), m.skull, 9*fat, 9*or(b.NeckW, 1), coat)
 	for side := 0; side < 2; side++ {
 		d := float64(side*2 - 1)
-		phase := m.t + float64(side)*math.Pi
+		phase := gait + float64(side)*math.Pi
 		foot := vec{1.5 + travel*math.Cos(phase), d * 5.2, 1.7 + step*math.Max(0, -math.Sin(phase))}
 		if m.sleeping {
 			foot.x += 5
@@ -425,6 +479,9 @@ func (a *Animal) bird(r rig, m *motion) {
 	}
 	if m.sleeping {
 		r.snores(r.pos(m.skull), 26)
+	}
+	if m.Action == Dance {
+		r.notes(r.pos(m.skull), 22)
 	}
 }
 

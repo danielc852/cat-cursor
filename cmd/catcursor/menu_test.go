@@ -6,6 +6,7 @@ import (
 	"image"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -46,7 +47,7 @@ func TestMenuListsEveryAnimal(t *testing.T) {
 		}
 	}
 	names := a.groups()[0].labels
-	if len(names) != cat.Coats || len(names) != 32 {
+	if len(names) != cat.Coats || len(names) != 40 {
 		t.Fatalf("menu lists %d animals", len(names))
 	}
 	for i, name := range names {
@@ -55,8 +56,11 @@ func TestMenuListsEveryAnimal(t *testing.T) {
 			t.Errorf("menu cannot choose %s", name)
 		}
 	}
-	if a.pauseTitle() != "Pause turtle" {
-		t.Error("pause does not name the animal")
+	for coat, want := range map[string]string{"Turtle": "Pause turtle", "Bengal cat": "Pause cat"} {
+		a.settings.Coat = cat.Coat(slices.Index(names, coat))
+		if a.pauseTitle() != want {
+			t.Errorf("%s: %q, want %q", coat, a.pauseTitle(), want)
+		}
 	}
 }
 
